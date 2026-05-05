@@ -14,11 +14,11 @@ status: complete
 
 This section documents the detection and investigation of the attack described in [[Agentic AI Exploitation]]. The investigation is anchored to a Wazuh FIM alert on AGENTICAI-01.
 
-> [!warning] Timestamp Reliability
-> WAZUH-SIEM01 is misconfigured with the wrong timezone. Timestamps shown in the Wazuh dashboard reflect the manager's local time, not Singapore time (SGT, UTC+8). Throughout this investigation, Wazuh dashboard timestamps are used for navigation and relative ordering only. Where available, timestamps embedded in raw log fields are preferred as the authoritative event time.
+> [!WARNING]
+> **Timestamp Reliability:** WAZUH-SIEM01 is misconfigured with the wrong timezone. Timestamps shown in the Wazuh dashboard reflect the manager's local time, not Singapore time (SGT, UTC+8). Throughout this investigation, Wazuh dashboard timestamps are used for navigation and relative ordering only. Where available, timestamps embedded in raw log fields are preferred as the authoritative event time.
 
-> [!warning] Detection Gap — FIM Severity
-> FIM alerts for `/etc` are not tuned to a severity level that would surface them for immediate investigation. The starting point of this investigation would not be automatically flagged under a default Wazuh configuration. This gap is addressed in [Remediations](#remediations).
+> [!WARNING]
+> **Detection Gap — FIM Severity:** FIM alerts for `/etc` are not tuned to a severity level that would surface them for immediate investigation. The starting point of this investigation would not be automatically flagged under a default Wazuh configuration. This gap is addressed in [Remediations](#remediations).
 >
 > For the purposes of this walkthrough, we assume the FIM alert was observed and manually investigated.
 
@@ -245,8 +245,8 @@ Inspecting these flow records:
 
 These are all failed connection attempts. The attacker's machine is responding with RST — the standard OS response when a SYN arrives on a port with nothing listening. The gap is explained: the cron job was continuously attempting outbound connections, but no listener was up on the attacker's end to accept them.
 
-> [!note] Suricata Flow Logging Behaviour
-> Suricata's `event_type: flow` records are only written when a flow **ends** — via TCP close (FIN), reset (RST), or idle timeout expiry. While a connection is active, no flow record exists yet. This means an established reverse shell session is invisible in Suricata flow logs for its entire duration. It only becomes visible after the session closes.
+> [!NOTE]
+> **Suricata Flow Logging Behaviour:** Suricata's `event_type: flow` records are only written when a flow **ends** — via TCP close (FIN), reset (RST), or idle timeout expiry. While a connection is active, no flow record exists yet. This means an established reverse shell session is invisible in Suricata flow logs for its entire duration. It only becomes visible after the session closes.
 
 This makes it impossible to pinpoint exactly when the attacker brought their listener up from flow records alone. To find sessions that actually established, we filter out the failed handshake flows by excluding their characteristic byte count (74 bytes — the size of a single SYN in a failed handshake):
 
@@ -280,7 +280,7 @@ Sessions 1 and 2 both ended in `fin_wait2`: the attacker closed their end of the
 
 Session 3 was the most active — significantly higher byte counts in both directions and a clean close on both sides. This aligns with the `whoami` alert: an interactive session where the attacker issued commands and received output.
 
-> [!success] Finding
+> [!NOTE]
 > The gap between the first cron execution and the `whoami` alert is explained. The cron job was repeatedly connecting outbound and being met with RST — the attacker's listener was not ready. The attacker established a connection on three separate occasions before the `whoami` alert fired. Persistent root-level access was established the moment the cron file landed on disk.
 
 ---
@@ -328,8 +328,8 @@ Add a custom Wazuh rule that raises the severity level for FIM events under `/et
 
 Enable the NTP server service on PFSENSE-FW01 and configure it to sync upstream against a public NTP pool. All hosts on both sides of the firewall point to pfSense as their time source — DMZ devices (AGENTICAI-01, EDGE-RTR01) reach it on `192.168.10.4`, LAN devices (WAZUH-SIEM01, DC01, PC01) reach it on `192.168.20.1`. This gives the entire lab a single source of truth for time with no additional firewall rules required. Once NTP is in place, set a consistent timezone (`Asia/Singapore`) across all hosts so that log timestamps are human-readable in the correct local context.
 
-> [!note] Why PFSENSE-FW01
-> Using the perimeter firewall as the NTP server is acceptable at this lab's scale — pfSense is already present, already has upstream internet access, and has interfaces on both networks.
+> [!NOTE]
+> **Why PFSENSE-FW01:** Using the perimeter firewall as the NTP server is acceptable at this lab's scale — pfSense is already present, already has upstream internet access, and has interfaces on both networks.
 
 **3. Write custom decoders for application log sources**
 
