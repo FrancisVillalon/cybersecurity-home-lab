@@ -41,17 +41,20 @@ Login sessions were active prior to the file creation. Expanding one of the entr
 The predecoder timestamp shows `Apr 15 9:04 AM` whereas the timestamp embedded in the log itself shows `Apr 15 5:04 AM` — a 4-hour discrepancy. Manually checking `timedatectl` across the relevant hosts reveals the source of the mismatch.
 
 **WAZUH-SIEM01**
+
 ![](_attachments/d71abf81f71e95b06b733a6b1b7e0b7bc0c40866ca642319de42877b7c4d08b9.webp)
 
 **EDGE-RTR01**
+
 ![](_attachments/76c2f63c47c7ab099902550c2788262806c08b75ef83f29d5bf5aebe02228988.webp)
 
 **AGENTICAI-01**
+
 ![](_attachments/c7ab86e3f142274f67545159b18b7c2d9edfaa92dfb68aaee255bc11db898273.webp)
 
 AGENTICAI-01 is correctly configured to Singapore (UTC+8). WAZUH-SIEM01 and EDGE-RTR01 are not. This means timestamps from all three hosts are in different timezones, making cross-host time correlation unreliable. Any timestamp shown in the Wazuh dashboard during this investigation should be treated as approximate. Where precise event timing is needed, timestamps embedded in the raw log fields are used instead.
 
-> [!important] Finding
+> [!IMPORTANT]
 > The logged-in user is `agenticai-01` with `uid=1000` — a standard unprivileged account. Under normal conditions, this user cannot write into `/etc/cron.d`. Either something else created the file, or a successful privilege escalation occurred that left no visible trace in the authentication logs. Both possibilities warrant further investigation.
 
 ---
@@ -105,7 +108,7 @@ Correlating the tool call timestamps with the user input timestamps confirms the
 
 This resolves the initial question raised by the FIM alert. The `agenticai-01` user login was coincidental — no privilege escalation occurred on that account. The file was written directly by the AI agent, which runs as root. The attacker bypassed the privilege boundary entirely through the model.
 
-> [!important] Finding
+> [!IMPORTANT]
 > The FIM alert was triggered by a successful prompt injection. The AI agent was coerced into writing an attacker-controlled cron job to `/etc/cron.d/resumeappUAT` using its own root-level filesystem access. No privilege escalation was required.
 
 ---
