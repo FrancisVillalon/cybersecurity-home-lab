@@ -21,9 +21,9 @@ This project documents the design, implementation, and operation of a virtualize
 
 ## Attack Simulations
 
-| #   | Simulation                                                | Summary                                                                                                                                                  |
-| --- | --------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 1   | [Agentic AI Exploitation](Agentic%20AI%20Exploitation.md) | Prompt injection against a vulnerable agentic AI application in the DMZ — results in arbitrary file write as root with no privilege escalation required. |
+| #   | Simulation                                                | Attack Summary                                                                                                                                           | Detection                                                    | Detection Summary                                                                                                                                                        |
+| --- | --------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 1   | [Agentic AI Exploitation](Agentic%20AI%20Exploitation.md) | Prompt injection against a vulnerable agentic AI application in the DMZ — results in arbitrary file write as root with no privilege escalation required. | [Agentic AI Detection](Agentic%20AI%20Detection.md) | Wazuh FIM alert on `/etc/cron.d` anchors the investigation. HTTP access logs, application logs, and Suricata flow records confirm prompt injection origin and three established reverse shell sessions. |
 
 ---
 
