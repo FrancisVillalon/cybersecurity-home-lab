@@ -3,3 +3,6 @@ vm-shared-folders/
 references/
 images/
 .obsidian
+.claude
+.DS_Store
+*/.DS_Store
