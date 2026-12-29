@@ -175,18 +175,3 @@ Wazuh groups allow a single `agent.conf` to be pushed uniformly to all agents in
 
 > [!NOTE]
 > WAZUH-SIEM01 is agent ID `000` — the manager itself. It cannot be assigned to a group and is configured directly on the host.
-
----
-
-## Future Roadmap
-
-> [!NOTE]
-> **Backlog & Enhancements**
-> - [ ] Evaluate VyOS as an alternative edge router. Current implementation is just a simple ubuntu server that forwards logs. IPs are set statically in DMZ so no DHCP implemented.
-> - [ ] Implement RADIUS/NPS for pfSense authentication.
-> - [ ] Deploy WSUS for lateral movement research (Update Injection).
-> - [ ] Add AI enrichment to SIEM logs or maybe n8n pipeline (SOAR) -> AI on Blue Team
-> - [ ] Security Monitoring (ELK): Deploy an ELK stack (Elasticsearch, Logstash, Kibana) with Beats agents and Sysmon for log ingestion, enrichment, and visualization.
-> - [ ] Work through the CIS Benchmarks for the critical devices in the lab
-> - [ ] Integrate YARA scanning, post-incident enhancement
-
