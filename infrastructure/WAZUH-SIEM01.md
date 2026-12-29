@@ -14,6 +14,8 @@ role: SIEM Server
 
 WAZUH-SIEM01 is the primary security monitoring server for the lab. It runs the Wazuh all-in-one stack and collects alerts from agents deployed across the environment.
 
+---
+
 ## Understanding Wazuh
 Wazuh has three central components which are `wazuh-manager`, `wazuh-indexer`, `wazuh-dashboard`.
 We can think of it as a **collect** -> **store** -> **visualize** pipeline.
@@ -171,13 +173,13 @@ apt update
 
 ![](../_attachments/WAZUH-SIEM01-disable-update.webp)
 
+---
+
 ## Deploying Agents
 
 Agents are deployed through the web interface at `https://wazuh.lab.internal/`. The UI walks through the process of deploying an agent on an endpoint by generating a custom install command that can be run directly on the target machine.
 
 ![](../_attachments/WAZUH-SIEM01-new-agent-1.webp)
-
----
 
 ### Creating Agent Groups
 
@@ -213,8 +215,6 @@ Groups are created by navigating to **Agent Management → Groups**.
 
 ![](../_attachments/WAZUH-SIEM01-created-groups.webp)
 
----
-
 ### Adding Sysmon Log Ingestion to windows-baseline
 
 Navigate to the `agent.conf` for the group via **Agent Management → Groups → windows-baseline → Files → agent.conf**.
@@ -237,8 +237,6 @@ If Sysmon events appear as below, the agent is correctly ingesting Sysmon logs.
 
 ![](../_attachments/WAZUH-SIEM01-DC01-example-sysmon-logs.webp)
 
----
-
 ### Deploying an Agent on Windows Machines
 
 The following steps apply to any Windows machine in the lab. DC01 is used as the example here.
@@ -258,8 +256,6 @@ Once complete, the agent will appear in the web interface as active.
 
 ![](../_attachments/WAZUH-SIEM01-DC01-agent-web.webp)
 
----
-
 ### Assigning Agents to Groups
 
 Navigate to **Agent Management → Groups → \<group-name\> → Manage Agents**, select the agent, and add it.
@@ -270,8 +266,7 @@ Using DC01 as an example — add it to both `domain-controllers` and `windows-ba
 
 ![](../_attachments/WAZUH-SIEM01-DC01-group-membership.webp)
 
-
-
+---
 
 ## Enabling the Archives Index
 

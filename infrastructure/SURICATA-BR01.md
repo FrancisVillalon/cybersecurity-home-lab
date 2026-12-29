@@ -14,6 +14,8 @@ role: Network TAP / NIDS
 
 SURICATA-BR01 is the network intrusion detection sensor for the lab. It sits inline on LAN_NET as a Linux bridge, meaning all traffic passing through it is transparently forwarded. Suricata listens on the bridge interface (`br01`) and writes alerts to `eve.json`, which are forwarded to WAZUH-SIEM01 for analysis.
 
+---
+
 ## VM Hardware Configuration
 
 | Feature     | Configuration                          |
@@ -78,8 +80,6 @@ SURICATA-BR01 uses a Linux bridge (`br01`) as its primary interface. The two phy
 
 
 ![](../_attachments/ddc54ea5fa928e3466a9b341e46d37fa94c5971bc83a41af9804362a7676d4fb.webp)
-
----
 
 ### Disabling br_netfilter
 
@@ -247,8 +247,6 @@ The fix is a systemd override that:
 systemctl edit wazuh-agent
 ```
 ![1103](../_attachments/89a62029e502c589a62fc9924ebcb2d901682f184b4f302c37591ae93696ac4b.webp)
-
----
 
 ### 2-Minute Boot Delay
 

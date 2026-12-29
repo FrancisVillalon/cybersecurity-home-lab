@@ -278,6 +278,8 @@ sudo netfilter-persistent save
 
 ![Persistent iptables rules](../_attachments/EDGE-RTR01-persistent-iptables.webp)
 
+---
+
 ## Wazuh Agent & Suricata
 
 To provide security telemetry from the DMZ, EDGE-RTR01 runs both a **Wazuh agent** (for log forwarding and system monitoring) and **Suricata** (for network intrusion detection). Since EDGE-RTR01 sits at the boundary of the DMZ, it is the ideal vantage point for IDS inspection of all inbound and outbound DMZ traffic.
@@ -299,8 +301,6 @@ netplan apply
 > [!NOTE]
 > Verify the route is active with `ip route show` — you should see `192.168.20.0/24 via 192.168.10.4 dev enp0s8`.
 
----
-
 ### Install Wazuh Agent
 
 Install and register the Wazuh agent with the Wazuh manager. Use the manager's **IP address** (`192.168.20.20`) rather than a hostname — EDGE-RTR01 does not resolve internal names since its DNS configuration forwards queries externally only.
@@ -317,8 +317,6 @@ Ensure the following during setup:
 
 > [!IMPORTANT]
 > Firewall rules permitting traffic from `192.168.10.3` to `192.168.20.20` on ports **1514** and **1515** must be configured on **pfSense**.
-
----
 
 ### Install & Configure Suricata
 
@@ -354,9 +352,6 @@ sudo systemctl status suricata
 > [!NOTE]
 > `eve.json` verbosity can cause Wazuh's `analysisd` to throw a "too many fields" error, silently dropping events. To fix this, a trim of the HTTP/DNS output fields in `suricata.yaml` and an increase of the analysisd field limit on WAZUH-SIEM01 are both required. See [[SURICATA-BR01#Handling the analysisd "Too Many Fields" Error]] for the fix.
 
-
----
-
 ### Configure Wazuh Agent Groups
 
 #### Add Agent to the Suricata Group
@@ -378,8 +373,6 @@ Create a dedicated **Edge Router** agent group in the Wazuh manager and configur
 
 > [!NOTE]
 > This gives Wazuh full visibility into every DNS query resolved by EDGE-RTR01, covering all DMZ devices that use it as their DNS forwarder.
-
----
 
 ### Verify Telemetry
 

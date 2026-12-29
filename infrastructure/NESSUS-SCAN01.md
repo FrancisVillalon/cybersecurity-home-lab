@@ -14,6 +14,8 @@ role: Vulnerability Scanner
 
 NESSUS-SCAN01 is the vulnerability management node for the lab. It runs Nessus Essentials on Tenable Core and is used to perform authenticated and unauthenticated scans against lab endpoints to identify misconfigurations, missing patches, and known vulnerabilities.
 
+---
+
 ## Understanding Nessus
 
 Nessus is a widely-used vulnerability scanner developed by Tenable. In this lab, **Nessus Essentials** (the free tier) is used — it supports up to 5 IP addresses per scan, which is sufficient for this environment.
@@ -118,8 +120,6 @@ Once activated, create the Nessus service admin account:
 Once Nessus finishes loading its plugins and rules, it runs a **host discovery scan** by default. This performs a lightweight sweep of the network to enumerate live hosts before running deeper vulnerability scans.
 
 ![](../_attachments/790befa266a525df51b4a5d9ca1e103a98888085649ccdaba12a9bef2863f106.webp)
-
----
 
 ### Basic Network Scan
 

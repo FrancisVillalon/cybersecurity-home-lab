@@ -95,13 +95,9 @@ Since DC01 has not yet been provisioned, ATTACKER01 is temporarily connected to 
 > [!NOTE]
 > The configuration below was completed prior to DC01 being provisioned. Fields such as the firewall domain name and NTP server hostname are left as placeholders and will be updated once Active Directory is established.
 
----
-
 ### Welcome & Support Registration
 
 The wizard opens with a welcome screen followed by a Netgate support registration page. Both are skipped.
-
----
 
 ### General Information
 
@@ -121,16 +117,12 @@ The wizard opens with a welcome screen followed by a Netgate support registratio
 > etc. — not the DNS handed out to LAN clients. DC01 will be configured as the LAN client
 > DNS server separately in the DHCP server settings.
 
----
-
 ### Time Server
 
 The NTP hostname is left as default. The timezone is set to **Asia/Singapore**. DC01 will
 be configured as the authoritative time source in a later phase.
 
 ![NTP Configuration](../_attachments/PFSENSE-FW01-setup-ntp-nocustom-ntp.webp)
-
----
 
 ### WAN Interface
 
@@ -139,20 +131,14 @@ reviewed and confirmed with no changes required.
 
 ![WAN Interface Review](../_attachments/PFSENSE-FW01-configure-wan-interface-web.webp)
 
----
-
 ### LAN Interface
 
 The LAN interface settings are pre-populated from the installation wizard. Values are
 reviewed and confirmed with no changes required.
 
----
-
 ### Admin Password
 
 The admin password is set to `P@ssw0rd123`.
-
----
 
 ### Reload & Complete
 
@@ -176,8 +162,6 @@ The DNS Resolver causes pfSense to act as a full recursive DNS server — it res
 
 ![Disable DNS Resolver](../_attachments/PFSENSE-FW01-disable-dns-resolver.webp)
 
----
-
 ### Set DC01 as the DHCP DNS Server
 
 With the DNS Resolver disabled, configure the DHCP server to hand out DC01's IP as the DNS server for all LAN clients.
@@ -190,8 +174,6 @@ With the DNS Resolver disabled, configure the DHCP server to hand out DC01's IP 
 ![DHCP DNS Set to DC01](../_attachments/PFSENSE-FW01-dhcp-server-set-dns-dc01.webp)
 ![DHCP Domain Name](../_attachments/PFSENSE-FW01-change-dhcp-domain-name.webp)
 
----
-
 ### Enable DNS Forwarder
 
 The DNS Forwarder replaces the DNS Resolver as a lightweight pass-through service. Rather than resolving queries itself, it simply forwards them upstream to EDGE-RTR01. Notably, pfSense uses **dnsmasq** under the hood for this — the same tool configured on EDGE-RTR01.
@@ -202,8 +184,6 @@ The DNS Forwarder replaces the DNS Resolver as a lightweight pass-through servic
 4. **Save**
 
 ![DNS Forwarder Configuration](../_attachments/PFSENSE-FW01-dhcp-forwarder.webp)
-
----
 
 ### Update Domain Name
 
@@ -232,8 +212,6 @@ pfSense syslogd → 127.0.0.1:5140 (loopback, UDP) → syslog-ng → 192.168.20.
 
 Wazuh must be configured first to open the listener before pfSense begins forwarding.
 
----
-
 ### Configuring Wazuh to Accept Syslog
 
 Wazuh must be configured to accept incoming syslog on a network port. SSH into WAZUH-SIEM01 or access the device directly, then:
@@ -256,8 +234,6 @@ Additionally, enable `<logall>` and `<logall_json>` in `ossec.conf`. This writes
 
 ![](../_attachments/PFSENSE-FW01-WAZUH-2-1.webp)
 
----
-
 ### Installing Packages
 
 Install the following packages on PFSENSE-FW01 via **System → Package Manager → Available Packages**:
@@ -267,15 +243,11 @@ Install the following packages on PFSENSE-FW01 via **System → Package Manager 
 - **Watchdog** — monitors services and automatically restarts them if they go down. We will add `syslogd` and `syslog-ng` to its watch list.
 - **syslog-ng** — an enhanced syslog daemon that replaces the forwarding role of the built-in syslogd. It supports TCP transport, hostname rewriting, and disk buffering — all of which are critical for reliable log forwarding to WAZUH-SIEM01.
 
----
-
 ### Configuring Watchdog
 
 Navigate to **Services → Service Watchdog** and add two services: `syslogd` and `syslog-ng`. Watchdog checks approximately every minute and restarts any service that is no longer running.
 
 ![](../_attachments/PFSENSE-FW01-SYSLOG-4.webp)
-
----
 
 ### Configuring syslogd
 
@@ -296,8 +268,6 @@ Then under **Remote Logging Options**:
 > There is an option to check everything under Remote Syslog Contents. However, this behaves erratically. If checking everything does not forward all expected log types, manually check each category individually.
 
 ![](../_attachments/PFSENSE-FW01-SYSLOG-3.webp)
-
----
 
 ### syslog-ng
 
@@ -347,8 +317,6 @@ Ties everything together. This defines the pipeline: default source → `REWRITE
 
 ![](../_attachments/PFSENSE-FW01-SYSLOG-LOG.webp)
 
----
-
 ### Verifying Logs Are Flowing
 
 To verify that Wazuh is receiving pfSense logs, run:
@@ -371,8 +339,6 @@ This produces a burst of traffic from the scanning machine to PFSENSE-FW01, whic
 
 ![](../_attachments/PFSENSE-FW01-WAZUH-5-nmap.webp)
 
----
-
 ### Verifying Log Decoding
 
 Wazuh ships with a built-in decoder for pfSense `filterlog` entries — no custom decoder is needed. To verify it is working, take a log line from `archives.log` and pipe it into `wazuh-logtest`.
@@ -390,5 +356,3 @@ The key phases to check in the output:
 
 - **Phase 1 — Pre-decoding:** Parses the standard syslog envelope to extract the timestamp, hostname, and program name. Wazuh uses the program name to select the appropriate decoder. Confirm that `filterlog` is identified correctly here.
 - **Phase 2 — Decoding:** The built-in `pf` decoder fires and extracts field values from the `filterlog` payload. If fields such as `action`, `srcip`, `dstip`, `srcport`, `dstport`, and `protocol` are populated correctly, the decoder is working and Wazuh will generate alerts for these logs.
-
----
